@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>김비서를 소개합니다</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        /* Light Mode */
+        body.light-mode {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #4facfe 75%, #00f2fe 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            color: #2c3e50;
+            min-height: 100vh;
+        }
+
+        /* Dark Mode */
+        body.dark-mode {
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a3f 50%, #16213e 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .theme-toggle {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(10px);
+            padding: 12px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.15);
+        }
+
+        .theme-toggle:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: scale(1.05);
+        }
+
+        body.light-mode .theme-toggle {
+            color: white;
+        }
+
+        body.dark-mode .theme-toggle {
+            color: #e0e0e0;
+        }
+
+        .container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .content {
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 80px 60px;
+            max-width: 750px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.2),
+                        inset 1px 1px 0 rgba(255, 255, 255, 0.3);
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        body.dark-mode .content {
+            background: rgba(20, 20, 40, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3),
+                        inset 1px 1px 0 rgba(255, 255, 255, 0.05);
+        }
+
+        h1 {
+            font-size: 56px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        body.dark-mode h1 {
+            background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 18px;
+            margin-bottom: 60px;
+            line-height: 1.8;
+            font-weight: 300;
+            opacity: 0.9;
+        }
+
+        body.light-mode .subtitle {
+            color: rgba(44, 62, 80, 0.8);
+        }
+
+        body.dark-mode .subtitle {
+            color: rgba(224, 224, 224, 0.8);
+        }
+
+        .features {
+            display: grid;
+            gap: 20px;
+            margin-bottom: 60px;
+        }
+
+        .feature {
+            padding: 25px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 16px;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(31, 38, 135, 0.08);
+        }
+
+        .feature:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.25);
+            transform: translateY(-5px);
+            box-shadow: 0 12px 30px rgba(31, 38, 135, 0.15);
+        }
+
+        body.dark-mode .feature {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        body.dark-mode .feature:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .feature-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        body.light-mode .feature-title {
+            color: #2c3e50;
+        }
+
+        body.dark-mode .feature-title {
+            color: #fff;
+        }
+
+        .feature-desc {
+            font-size: 14px;
+            line-height: 1.6;
+            opacity: 0.85;
+        }
+
+        body.light-mode .feature-desc {
+            color: rgba(44, 62, 80, 0.7);
+        }
+
+        body.dark-mode .feature-desc {
+            color: rgba(224, 224, 224, 0.7);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 18px 60px;
+            font-size: 16px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            display: inline-block;
+            text-decoration: none;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.4);
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+        }
+
+        .btn:active {
+            transform: translateY(-1px);
+        }
+
+        body.dark-mode .btn {
+            background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 100%);
+            box-shadow: 0 8px 25px rgba(96, 165, 250, 0.3);
+        }
+
+        body.dark-mode .btn:hover {
+            box-shadow: 0 15px 40px rgba(96, 165, 250, 0.4);
+            background: linear-gradient(135deg, #a78bfa 0%, #60a5fa 100%);
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body class="light-mode">
+    <div class="theme-toggle" onclick="toggleTheme()">
+        <span id="theme-icon">🌙</span>
+    </div>
+
+    <div class="container">
+        <div class="content">
+            <h1>🤖 김비서를 소개합니다</h1>
+            <p class="subtitle">당신의 업무를 효율적으로 관리하는 스마트 업무 관리 시스템</p>
+
+            <div class="features">
+                <div class="feature">
+                    <div class="feature-title">📋 업무 관리</div>
+                    <div class="feature-desc">우선순위별 할 일 목록을 한눈에 파악하고 진행 상황을 추적합니다.</div>
+                </div>
+
+                <div class="feature">
+                    <div class="feature-title">📅 일정 관리</div>
+                    <div class="feature-desc">주간 일정을 체계적으로 정리하여 중요한 미팅과 마감일을 놓치지 않습니다.</div>
+                </div>
+
+                <div class="feature">
+                    <div class="feature-title">📊 성과 분석</div>
+                    <div class="feature-desc">프로젝트 진행률과 매출 데이터를 시각화하여 비즈니스 성과를 한눈에 봅니다.</div>
+                </div>
+            </div>
+
+            <a href="dashboard.html">
+                <button class="btn">→ 내 대시보드 보기</button>
+            </a>
+        </div>
+    </div>
+
+    <script>
+        const themeIcon = document.getElementById('theme-icon');
+        const htmlElement = document.documentElement;
+        const body = document.body;
+
+        // localStorage에서 저장된 테마 로드
+        const savedTheme = localStorage.getItem('theme') || 'light-mode';
+        body.className = savedTheme;
+        updateThemeIcon(savedTheme);
+
+        function toggleTheme() {
+            const currentTheme = body.className;
+            const newTheme = currentTheme === 'light-mode' ? 'dark-mode' : 'light-mode';
+            body.className = newTheme;
+            localStorage.setItem('theme', newTheme);
+            updateThemeIcon(newTheme);
+        }
+
+        function updateThemeIcon(theme) {
+            themeIcon.textContent = theme === 'dark-mode' ? '☀️' : '🌙';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>업무 프로세스 다이어그램</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        /* Light Mode */
+        body.light-mode {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #4facfe 75%, #00f2fe 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            color: #2c3e50;
+            padding: 40px 20px;
+        }
+
+        /* Dark Mode */
+        body.dark-mode {
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a3f 50%, #16213e 100%);
+            color: #e0e0e0;
+            padding: 40px 20px;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .theme-toggle {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(10px);
+            padding: 12px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.2);
+        }
+
+        .theme-toggle:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: scale(1.05);
+        }
+
+        body.light-mode .theme-toggle {
+            color: white;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        body.dark-mode .theme-toggle {
+            color: #e0e0e0;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header a {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(10px);
+            padding: 12px 25px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            display: inline-block;
+            box-shadow: 0 4px 15px rgba(31, 38, 135, 0.15);
+        }
+
+        .header a:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(31, 38, 135, 0.25);
+        }
+
+        body.light-mode .header a {
+            color: white;
+        }
+
+        body.dark-mode .header a {
+            color: #e0e0e0;
+        }
+
+        h1 {
+            font-size: 40px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: white;
+            text-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .emoji-icon {
+            font-size: 48px;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+        }
+
+        .nav-menu {
+            max-width: 1200px;
+            margin: 0 auto 30px;
+            display: flex;
+            gap: 10px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 15px rgba(31, 38, 135, 0.15);
+            animation: slideDown 0.6s ease-out;
+            overflow-x: auto;
+        }
+
+        body.dark-mode .nav-menu {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .nav-item {
+            padding: 10px 20px;
+            border-radius: 8px;
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            text-decoration: none;
+            display: inline-block;
+            color: rgba(255, 255, 255, 0.85);
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .nav-item.active {
+            background: rgba(255, 255, 255, 0.25);
+            border-color: rgba(255, 255, 255, 0.4);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 255, 255, 0.2);
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.2),
+                        inset 1px 1px 0 rgba(255, 255, 255, 0.4);
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.6s ease-out;
+            color: #2c3e50;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card:hover {
+            background: rgba(255, 255, 255, 0.25);
+            border-color: rgba(255, 255, 255, 0.4);
+            transform: translateY(-8px);
+            box-shadow: 0 15px 50px rgba(31, 38, 135, 0.3),
+                        inset 1px 1px 0 rgba(255, 255, 255, 0.5);
+        }
+
+        body.dark-mode .card {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4),
+                        inset 1px 1px 0 rgba(255, 255, 255, 0.1);
+            color: #e0e0e0;
+        }
+
+        body.dark-mode .card:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.5),
+                        inset 1px 1px 0 rgba(255, 255, 255, 0.15);
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        body.light-mode .card-title {
+            color: #2c3e50;
+        }
+
+        body.dark-mode .card-title {
+            color: #fff;
+        }
+
+        svg {
+            width: 100%;
+            height: auto;
+            filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.1));
+        }
+
+        @media (max-width: 1024px) {
+            h1 {
+                font-size: 28px;
+            }
+
+            .card {
+                padding: 30px;
+            }
+        }
+    </style>
+</head>
+<body class="light-mode">
+    <div class="theme-toggle" onclick="toggleTheme()">
+        <span id="theme-icon">🌙</span>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>
+                <span class="emoji-icon">🚀</span>
+                <span>업무 프로세스</span>
+            </h1>
+            <a href="index.html">← 메인</a>
+        </div>
+
+        <div class="nav-menu">
+            <a href="dashboard.html" class="nav-item">📊 대시보드</a>
+            <a href="meeting-result.html" class="nav-item">📝 회의록</a>
+            <a href="chart.html" class="nav-item">📈 매출 현황</a>
+            <a href="diagram.html" class="nav-item active">🚀 업무 프로세스</a>
+            <a href="report.html" class="nav-item">📊 사이트 분석</a>
+        </div>
+
+        <div class="card">
+            <div class="card-title">프로젝트 진행 프로세스 (5단계)</div>
+            <svg viewBox="0 0 1000 250" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <style>
+                        .step-box {
+                            filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.1));
+                            transition: all 0.3s ease;
+                        }
+                        .step-box:hover {
+                            filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.15));
+                        }
+                        .step-text {
+                            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+                            font-size: 18px;
+                            font-weight: 700;
+                            text-anchor: middle;
+                            dominant-baseline: middle;
+                        }
+                        .step-label {
+                            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+                            font-size: 13px;
+                            text-anchor: middle;
+                            dominant-baseline: middle;
+                            opacity: 0.85;
+                        }
+                        .step-number {
+                            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+                            font-size: 28px;
+                            font-weight: 800;
+                            text-anchor: middle;
+                            dominant-baseline: middle;
+                        }
+                        .arrow {
+                            stroke-width: 2.5;
+                            fill: none;
+                            stroke-linecap: round;
+                            marker-end: url(#arrowhead);
+                        }
+                    </style>
+
+                    <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                        <polygon points="0 0, 10 3, 0 6" fill="rgba(120, 120, 120, 0.6)" />
+                    </marker>
+                </defs>
+
+                <rect width="1000" height="250" fill="rgba(255, 255, 255, 0.01)" />
+
+                <!-- 1단계: 기획 -->
+                <g class="step-box">
+                    <rect x="40" y="80" width="140" height="130" rx="16" fill="#FFB3BA" opacity="0.92" />
+                </g>
+                <circle cx="75" cy="70" r="28" fill="#FFB3BA" opacity="0.95" />
+                <circle cx="75" cy="70" r="14" fill="#ffffff" opacity="0.98" />
+                <text class="step-number" x="75" y="72" fill="#FFB3BA">1</text>
+                <text class="step-text" x="110" y="130" fill="#ffffff">기획</text>
+                <text class="step-label" x="110" y="155" fill="#ffffff">Planning</text>
+
+                <path class="arrow" d="M 190 145 L 240 145" stroke="rgba(120, 120, 120, 0.6)" />
+
+                <!-- 2단계: 제작 -->
+                <g class="step-box">
+                    <rect x="250" y="80" width="140" height="130" rx="16" fill="#FFCBA4" opacity="0.92" />
+                </g>
+                <circle cx="285" cy="70" r="28" fill="#FFCBA4" opacity="0.95" />
+                <circle cx="285" cy="70" r="14" fill="#ffffff" opacity="0.98" />
+                <text class="step-number" x="285" y="72" fill="#FFCBA4">2</text>
+                <text class="step-text" x="320" y="130" fill="#ffffff">제작</text>
+                <text class="step-label" x="320" y="155" fill="#ffffff">Development</text>
+
+                <path class="arrow" d="M 400 145 L 450 145" stroke="rgba(120, 120, 120, 0.6)" />
+
+                <!-- 3단계: 검토 -->
+                <g class="step-box">
+                    <rect x="460" y="80" width="140" height="130" rx="16" fill="#FFFFBA" opacity="0.92" />
+                </g>
+                <circle cx="495" cy="70" r="28" fill="#FFFFBA" opacity="0.95" />
+                <circle cx="495" cy="70" r="14" fill="#ffffff" opacity="0.98" />
+                <text class="step-number" x="495" y="72" fill="#FFFFBA">3</text>
+                <text class="step-text" x="530" y="130" fill="#333333">검토</text>
+                <text class="step-label" x="530" y="155" fill="#333333">Review</text>
+
+                <path class="arrow" d="M 610 145 L 660 145" stroke="rgba(120, 120, 120, 0.6)" />
+
+                <!-- 4단계: 배포 -->
+                <g class="step-box">
+                    <rect x="670" y="80" width="140" height="130" rx="16" fill="#BAE1BA" opacity="0.92" />
+                </g>
+                <circle cx="705" cy="70" r="28" fill="#BAE1BA" opacity="0.95" />
+                <circle cx="705" cy="70" r="14" fill="#ffffff" opacity="0.98" />
+                <text class="step-number" x="705" y="72" fill="#BAE1BA">4</text>
+                <text class="step-text" x="740" y="130" fill="#ffffff">배포</text>
+                <text class="step-label" x="740" y="155" fill="#ffffff">Deployment</text>
+
+                <path class="arrow" d="M 820 145 L 870 145" stroke="rgba(120, 120, 120, 0.6)" />
+
+                <!-- 5단계: 분석 -->
+                <g class="step-box">
+                    <rect x="880" y="80" width="140" height="130" rx="16" fill="#BAC7FF" opacity="0.92" />
+                </g>
+                <circle cx="915" cy="70" r="28" fill="#BAC7FF" opacity="0.95" />
+                <circle cx="915" cy="70" r="14" fill="#ffffff" opacity="0.98" />
+                <text class="step-number" x="915" y="72" fill="#BAC7FF">5</text>
+                <text class="step-text" x="950" y="130" fill="#ffffff">분석</text>
+                <text class="step-label" x="950" y="155" fill="#ffffff">Analysis</text>
+            </svg>
+        </div>
+    </div>
+
+    <script>
+        const themeIcon = document.getElementById('theme-icon');
+        const body = document.body;
+
+        const savedTheme = localStorage.getItem('theme') || 'light-mode';
+        body.className = savedTheme;
+        updateThemeIcon(savedTheme);
+
+        function toggleTheme() {
+            const currentTheme = body.className;
+            const newTheme = currentTheme === 'light-mode' ? 'dark-mode' : 'light-mode';
+            body.className = newTheme;
+            localStorage.setItem('theme', newTheme);
+            updateThemeIcon(newTheme);
+        }
+
+        function updateThemeIcon(theme) {
+            themeIcon.textContent = theme === 'dark-mode' ? '☀️' : '🌙';
+        }
+    </script>
+</body>
+</html>

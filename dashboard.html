@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>업무 대시보드</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        /* Light Mode */
+        body.light-mode {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #4facfe 75%, #00f2fe 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            color: #2c3e50;
+            padding: 40px 20px;
+        }
+
+        /* Dark Mode */
+        body.dark-mode {
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a3f 50%, #16213e 100%);
+            color: #e0e0e0;
+            padding: 40px 20px;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .theme-toggle {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(10px);
+            padding: 12px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.15);
+        }
+
+        .theme-toggle:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.05);
+        }
+
+        body.light-mode .theme-toggle {
+            color: white;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        body.dark-mode .theme-toggle {
+            color: #e0e0e0;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .nav-menu {
+            max-width: 1400px;
+            margin: 0 auto 30px;
+            display: flex;
+            gap: 10px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 15px rgba(31, 38, 135, 0.15);
+            animation: slideDown 0.6s ease-out;
+            overflow-x: auto;
+        }
+
+        body.dark-mode .nav-menu {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .nav-item {
+            padding: 10px 20px;
+            border-radius: 8px;
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            text-decoration: none;
+            display: inline-block;
+            color: rgba(255, 255, 255, 0.95);
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .nav-item.active {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: rgba(255, 255, 255, 0.5);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 255, 255, 0.2);
+        }
+
+        .header {
+            max-width: 1400px;
+            margin: 0 auto 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header a {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            padding: 12px 25px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            display: inline-block;
+            box-shadow: 0 4px 15px rgba(31, 38, 135, 0.1);
+        }
+
+        .header a:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(31, 38, 135, 0.15);
+        }
+
+        body.light-mode .header a {
+            color: white;
+        }
+
+        body.dark-mode .header a {
+            color: #e0e0e0;
+        }
+
+        h1 {
+            font-size: 36px;
+            font-weight: 700;
+            color: white;
+            text-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        body.dark-mode h1 {
+            color: white;
+        }
+
+        .dashboard {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.2),
+                        inset 1px 1px 0 rgba(255, 255, 255, 0.4);
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.6s ease-out forwards;
+            opacity: 0;
+        }
+
+        .card:nth-child(1) { animation-delay: 0.1s; }
+        .card:nth-child(2) { animation-delay: 0.2s; }
+        .card:nth-child(3) { animation-delay: 0.3s; }
+        .card:nth-child(4) { animation-delay: 0.4s; }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card:hover {
+            background: rgba(255, 255, 255, 0.25);
+            border-color: rgba(255, 255, 255, 0.45);
+            transform: translateY(-8px);
+            box-shadow: 0 15px 50px rgba(31, 38, 135, 0.3),
+                        inset 1px 1px 0 rgba(255, 255, 255, 0.5);
+        }
+
+        body.dark-mode .card {
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4),
+                        inset 1px 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        body.dark-mode .card:hover {
+            background: rgba(255, 255, 255, 0.18);
+            border-color: rgba(255, 255, 255, 0.35);
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.5),
+                        inset 1px 1px 0 rgba(255, 255, 255, 0.15);
+        }
+
+        .card-full {
+            grid-column: 1 / -1;
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        body.light-mode .card-title {
+            color: #2c3e50;
+        }
+
+        body.dark-mode .card-title {
+            color: #fff;
+        }
+
+        .todo-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 15px;
+            margin-bottom: 12px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-left: 4px solid #95a5a6;
+            transition: all 0.3s ease;
+        }
+
+        .todo-item:hover {
+            background: rgba(255, 255, 255, 0.12);
+            transform: translateX(5px);
+        }
+
+        body.dark-mode .todo-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        body.dark-mode .todo-item:hover {
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .todo-item.high {
+            border-left-color: #ff6b6b;
+            background: rgba(255, 107, 107, 0.1);
+        }
+
+        .todo-item.medium {
+            border-left-color: #ffa94d;
+            background: rgba(255, 164, 77, 0.1);
+        }
+
+        .todo-item.low {
+            border-left-color: #51cf66;
+            background: rgba(81, 207, 102, 0.1);
+        }
+
+        body.dark-mode .todo-item.high {
+            background: rgba(255, 107, 107, 0.08);
+        }
+
+        body.dark-mode .todo-item.medium {
+            background: rgba(255, 164, 77, 0.08);
+        }
+
+        body.dark-mode .todo-item.low {
+            background: rgba(81, 207, 102, 0.08);
+        }
+
+        .todo-item.completed {
+            opacity: 0.5;
+            text-decoration: line-through;
+        }
+
+        .todo-item input[type="checkbox"] {
+            cursor: pointer;
+            width: 18px;
+            height: 18px;
+            accent-color: #667eea;
+        }
+
+        .todo-content {
+            flex: 1;
+        }
+
+        .todo-text {
+            font-weight: 500;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .todo-meta {
+            font-size: 12px;
+            opacity: 0.7;
+        }
+
+        .schedule-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .schedule-table th {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.15);
+            border-radius: 8px 8px 0 0;
+        }
+
+        body.light-mode .schedule-table th {
+            color: #2c3e50;
+        }
+
+        body.dark-mode .schedule-table th {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .schedule-table td {
+            padding: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 14px;
+        }
+
+        .schedule-table tr:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        body.dark-mode .schedule-table tr:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .day-label {
+            font-weight: 600;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            min-width: 40px;
+        }
+
+        body.dark-mode .day-label {
+            background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .project-item {
+            margin-bottom: 20px;
+        }
+
+        .project-name {
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .project-name span:last-child {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        body.dark-mode .project-name span:last-child {
+            background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 8px;
+            transition: width 0.5s ease;
+            box-shadow: 0 0 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .project-item.complete .progress-fill {
+            background: linear-gradient(90deg, #51cf66, #37b24d);
+            box-shadow: 0 0 15px rgba(81, 207, 102, 0.4);
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .summary-card {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            padding: 25px;
+            border-radius: 16px;
+            text-align: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(31, 38, 135, 0.1);
+        }
+
+        .summary-card:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-5px);
+            box-shadow: 0 12px 30px rgba(31, 38, 135, 0.2);
+        }
+
+        .summary-card.primary {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.2) 0%, rgba(118, 75, 162, 0.2) 100%);
+            border-color: rgba(102, 126, 234, 0.3);
+        }
+
+        .summary-card.success {
+            background: linear-gradient(135deg, rgba(81, 207, 102, 0.2) 0%, rgba(55, 178, 76, 0.2) 100%);
+            border-color: rgba(81, 207, 102, 0.3);
+        }
+
+        body.dark-mode .summary-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        body.dark-mode .summary-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        body.dark-mode .summary-card.primary {
+            background: linear-gradient(135deg, rgba(96, 165, 250, 0.15) 0%, rgba(167, 139, 250, 0.15) 100%);
+            border-color: rgba(96, 165, 250, 0.3);
+        }
+
+        body.dark-mode .summary-card.success {
+            background: linear-gradient(135deg, rgba(74, 222, 128, 0.15) 0%, rgba(34, 197, 94, 0.15) 100%);
+            border-color: rgba(74, 222, 128, 0.3);
+        }
+
+        .summary-value {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .summary-card.success .summary-value {
+            background: linear-gradient(135deg, #51cf66 0%, #37b24d 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        body.dark-mode .summary-value {
+            background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        body.dark-mode .summary-card.success .summary-value {
+            background: linear-gradient(135deg, #4ade80 0%, #22c55e 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .summary-label {
+            font-size: 13px;
+            opacity: 0.85;
+            font-weight: 500;
+        }
+
+        @media (max-width: 1024px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+
+            .summary-cards {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body class="light-mode">
+    <div class="theme-toggle" onclick="toggleTheme()">
+        <span id="theme-icon">🌙</span>
+    </div>
+
+    <div class="header">
+        <h1>📊 업무 대시보드</h1>
+        <a href="index.html">← 메인</a>
+    </div>
+
+    <div class="nav-menu">
+        <a href="dashboard.html" class="nav-item active">📊 대시보드</a>
+        <a href="meeting-result.html" class="nav-item">📝 회의록</a>
+        <a href="chart.html" class="nav-item">📈 매출 현황</a>
+        <a href="diagram.html" class="nav-item">🚀 업무 프로세스</a>
+        <a href="report.html" class="nav-item">📊 사이트 분석</a>
+    </div>
+
+    <div class="dashboard">
+        <!-- 할 일 목록 -->
+        <div class="card">
+            <div class="card-title">✅ 할 일 목록</div>
+            <div class="todo-item high">
+                <input type="checkbox">
+                <div class="todo-content">
+                    <div class="todo-text">3월 프로모션 기획안 작성</div>
+                    <div class="todo-meta">마감: 2026-03-12 | 상태: 진행중</div>
+                </div>
+            </div>
+            <div class="todo-item high">
+                <input type="checkbox">
+                <div class="todo-content">
+                    <div class="todo-text">인플루언서 미팅 일정 잡기</div>
+                    <div class="todo-meta">마감: 2026-03-14 | 상태: 대기</div>
+                </div>
+            </div>
+            <div class="todo-item medium">
+                <input type="checkbox">
+                <div class="todo-content">
+                    <div class="todo-text">영상 광고 3개 추가 제작</div>
+                    <div class="todo-meta">마감: 2026-03-14 | 상태: 진행중</div>
+                </div>
+            </div>
+            <div class="todo-item medium">
+                <input type="checkbox">
+                <div class="todo-content">
+                    <div class="todo-text">경쟁사 C사 캠페인 분석</div>
+                    <div class="todo-meta">마감: 2026-03-16 | 상태: 대기</div>
+                </div>
+            </div>
+            <div class="todo-item high">
+                <input type="checkbox">
+                <div class="todo-content">
+                    <div class="todo-text">4월 신제품 티저 콘텐츠 기획</div>
+                    <div class="todo-meta">마감: 2026-03-21 | 상태: 대기</div>
+                </div>
+            </div>
+            <div class="todo-item low completed">
+                <input type="checkbox" checked>
+                <div class="todo-content">
+                    <div class="todo-text">SNS 계정 주간 콘텐츠 업로드</div>
+                    <div class="todo-meta">마감: 2026-03-10 | 상태: 완료</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 이번 주 일정 -->
+        <div class="card">
+            <div class="card-title">📅 이번 주 일정</div>
+            <table class="schedule-table">
+                <thead>
+                    <tr>
+                        <th>요일</th>
+                        <th>주요 일정</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="day-label">월</span></td>
+                        <td>마케팅팀 주간회의 (10:00)<br>신제품 런칭 킥오프 (14:00)</td>
+                    </tr>
+                    <tr>
+                        <td><span class="day-label">화</span></td>
+                        <td>프로모션 기획안 마감 (09:00)<br>클로드 코드 워크숍 (19:00)</td>
+                    </tr>
+                    <tr>
+                        <td><span class="day-label">수</span></td>
+                        <td>인플루언서 미팅 (10:00)<br>콘텐츠 편집 회의 (16:00)</td>
+                    </tr>
+                    <tr>
+                        <td><span class="day-label">목</span></td>
+                        <td>영상 광고 촬영 (09:30)<br>SNS 콘텐츠 리뷰 (15:00)</td>
+                    </tr>
+                    <tr>
+                        <td><span class="day-label">금</span></td>
+                        <td>유튜브 채널 리뉴얼 최종 검토 (10:00)<br>주간 성과 리뷰 (14:00)</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 프로젝트 진행률 -->
+        <div class="card card-full">
+            <div class="card-title">🚀 프로젝트 진행률</div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
+                <div>
+                    <div class="project-item">
+                        <div class="project-name">
+                            <span>봄맞이 프로모션</span>
+                            <span>65%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 65%;"></div>
+                        </div>
+                    </div>
+                    <div class="project-item">
+                        <div class="project-name">
+                            <span>신제품 런칭 캠페인</span>
+                            <span>20%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 20%;"></div>
+                        </div>
+                    </div>
+                    <div class="project-item">
+                        <div class="project-name">
+                            <span>인플루언서 협업</span>
+                            <span>35%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 35%;"></div>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="project-item complete">
+                        <div class="project-name">
+                            <span>유튜브 채널 리뉴얼</span>
+                            <span>80%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 80%;"></div>
+                        </div>
+                    </div>
+                    <div class="project-item">
+                        <div class="project-name">
+                            <span>고객 리텐션 프로그램</span>
+                            <span>10%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 10%;"></div>
+                        </div>
+                    </div>
+                    <div class="project-item">
+                        <div class="project-name">
+                            <span>홈페이지 리뉴얼</span>
+                            <span>45%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 45%;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 매출 요약 -->
+        <div class="card card-full">
+            <div class="card-title">💰 매출 요약 (2026년 1월~2월)</div>
+            <div class="summary-cards">
+                <div class="summary-card primary">
+                    <div class="summary-value">₩70.0M</div>
+                    <div class="summary-label">총 매출</div>
+                </div>
+                <div class="summary-card success">
+                    <div class="summary-value">30건</div>
+                    <div class="summary-label">거래 건수</div>
+                </div>
+            </div>
+            <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1);">
+                <div style="font-size: 13px; opacity: 0.8; margin-bottom: 15px;">
+                    <strong>🏆 주요 제품:</strong> 무선 이어폰 (매출 1위), 텀블러 (판매량 多)
+                </div>
+                <div style="font-size: 13px; opacity: 0.8;">
+                    <strong>📍 지역별 성과:</strong> 서울 > 부산/대구
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const themeIcon = document.getElementById('theme-icon');
+        const body = document.body;
+
+        // localStorage에서 저장된 테마 로드
+        const savedTheme = localStorage.getItem('theme') || 'light-mode';
+        body.className = savedTheme;
+        updateThemeIcon(savedTheme);
+
+        function toggleTheme() {
+            const currentTheme = body.className;
+            const newTheme = currentTheme === 'light-mode' ? 'dark-mode' : 'light-mode';
+            body.className = newTheme;
+            localStorage.setItem('theme', newTheme);
+            updateThemeIcon(newTheme);
+        }
+
+        function updateThemeIcon(theme) {
+            themeIcon.textContent = theme === 'dark-mode' ? '☀️' : '🌙';
+        }
+    </script>
+</body>
+</html>
